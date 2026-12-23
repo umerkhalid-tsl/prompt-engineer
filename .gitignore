@@ -1,0 +1,15 @@
+# Secrets and generated output
+.env
+.env.*
+!.env.example
+
+# Eval results
+tests/results/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db

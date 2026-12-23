@@ -1,0 +1,45 @@
+name: Evals
+
+# Manual dispatch only: model calls cost money and need a secret that
+# fork PRs cannot access. Configure EVAL_API_KEY as a repository secret and
+# EVAL_MODEL / EVAL_API_BASE as repository variables.
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated eval IDs (e.g. E1,E4). Empty = all."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Run evals
+        env:
+          EVAL_API_KEY: ${{ secrets.EVAL_API_KEY }}
+          EVAL_API_BASE: ${{ vars.EVAL_API_BASE }}
+          EVAL_MODEL: ${{ vars.EVAL_MODEL }}
+        run: |
+          if [ -z "$EVAL_API_KEY" ]; then
+            echo "::warning::EVAL_API_KEY is not configured; running a dry run instead."
+            python tests/run_evals.py --dry-run
+          else
+            python tests/run_evals.py --only "${{ inputs.only }}"
+          fi
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: tests/results/
+          if-no-files-found: ignore

@@ -1,0 +1,10 @@
+# markdownlint-cli2 configuration
+# https://github.com/DavidAnson/markdownlint-cli2#configuration
+config:
+  MD013: false   # line length: skill instructions are prose, not code
+  MD033: false   # inline HTML is used deliberately (HTML comments in templates)
+  MD041: false   # first line of file does not have to be a heading
+  MD024:
+    siblings_only: true   # repeated section names are fine under different examples
+ignores:
+  - tests/results/   # generated eval output
